@@ -1,44 +1,57 @@
 /**
  * ============================================================
  * STACK ASSESSMENT SYSTEM (SAS) - Supabase Configuration
- * Version: 1.0
+ * Version: 2.0
  * ============================================================
- * Handles Supabase client initialization from localStorage
- * or environment variables.
+ * Supabase credentials are baked in at deploy time.
+ * The anon (public) key is safe to expose in frontend code —
+ * security is enforced by Supabase Row Level Security (RLS).
+ *
+ * Users no longer need to run any connection setup.
  * ============================================================
  */
+
+// ── Hardcoded project credentials ────────────────────────────
+const _DEFAULT_URL = 'https://vokwmgccjjfgbohtwsec.supabase.co';
+const _DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZva3dtZ2NjampmZ2JvaHR3c2VjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMyMDkxMzMsImV4cCI6MjA5ODc4NTEzM30.kcY1I0eU1OkPmQrURN27xKXZlYtJJjHLk6oi0YRbMng';
 
 const DB_CONFIG_KEY = 'sas_supabase_config';
 
 let supabaseClient = null;
 
 /**
- * Get the current Supabase config from localStorage
- * @returns {Object|null} Configuration object or null
+ * Get config — uses hardcoded defaults, localStorage only used
+ * for developer overrides (optional).
  */
 function getDbConfig() {
   try {
-    const config = localStorage.getItem(DB_CONFIG_KEY);
-    if (config) {
-      return JSON.parse(config);
+    const stored = localStorage.getItem(DB_CONFIG_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      // Only use stored values if they look valid
+      if (parsed && parsed.url && parsed.key &&
+          parsed.url.startsWith('https://') &&
+          parsed.key.startsWith('eyJ')) {
+        return parsed;
+      }
     }
   } catch (e) {
-    console.error('❌ Error reading db config from localStorage:', e);
+    // Ignore localStorage errors — fall through to defaults
   }
-  return null;
+  // Always fall back to hardcoded project credentials
+  return { url: _DEFAULT_URL, key: _DEFAULT_KEY };
 }
 
 /**
- * Save Supabase config to localStorage
- * @param {string} url - Supabase URL
- * @param {string} key - Supabase Anon Key
+ * Save Supabase config override to localStorage
+ * (only needed for developers switching projects)
  */
 function saveDbConfig(url, key) {
   localStorage.setItem(DB_CONFIG_KEY, JSON.stringify({ url, key }));
 }
 
 /**
- * Clear Supabase config from localStorage
+ * Clear any stored override and revert to hardcoded defaults
  */
 function clearDbConfig() {
   localStorage.removeItem(DB_CONFIG_KEY);
@@ -63,8 +76,6 @@ function initSupabase() {
     } catch (err) {
       console.error('❌ SAS: Error during Supabase client creation:', err.message);
     }
-  } else {
-    console.warn('ℹ️ SAS: Supabase configuration is missing. Setup required.');
   }
   return false;
 }
@@ -73,18 +84,14 @@ function initSupabase() {
 initSupabase();
 
 // Export globals
-window.getDbConfig = getDbConfig;
-window.saveDbConfig = saveDbConfig;
+window.getDbConfig   = getDbConfig;
+window.saveDbConfig  = saveDbConfig;
 window.clearDbConfig = clearDbConfig;
-window.initSupabase = initSupabase;
+window.initSupabase  = initSupabase;
 
 // Use getter/setter to expose dynamically and allow run-time reinitialization
 Object.defineProperty(window, 'supabaseClient', {
-  get: function() {
-    return supabaseClient;
-  },
-  set: function(val) {
-    supabaseClient = val;
-  },
+  get: function() { return supabaseClient; },
+  set: function(val) { supabaseClient = val; },
   configurable: true
 });

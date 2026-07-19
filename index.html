@@ -485,11 +485,7 @@
 </head>
 <body class="login-wrapper">
 
-  <!-- ── Connection Config Trigger (top-right) ── -->
-  <button type="button" class="connection-config-trigger" data-bs-toggle="modal" data-bs-target="#connectionModal">
-    <span class="status-indicator" id="dbStatusDot"></span>
-    <span id="dbStatusText">Connection Setup</span>
-  </button>
+  <!-- Connection is automatic — no setup button needed -->
 
   <!-- ══════════════════════════════════════
        LEFT PANEL — Branding & Features
@@ -626,8 +622,7 @@
 
       <div class="login-footer-text">
         <i class="fas fa-headset me-1"></i>
-        Having trouble? Contact your
-        <a href="#" onclick="document.getElementById('connectionModal') && bootstrap.Modal.getOrCreateInstance(document.getElementById('connectionModal')).show(); return false;">system administrator</a>.
+        Having trouble signing in? Contact your system administrator.
       </div>
     </div>
 
@@ -676,39 +671,7 @@
   </div><!-- /login-right -->
 
 
-  <!-- ══════════════════════════════════════
-       CONNECTION CONFIGURATION MODAL
-  ══════════════════════════════════════ -->
-  <div class="modal fade" id="connectionModal" tabindex="-1" aria-labelledby="connectionModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="connectionModalLabel"><i class="fas fa-database me-2"></i>Supabase Configuration</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form id="connectionForm">
-          <div class="modal-body">
-            <p class="text-muted small">
-              Connect this portal to your Supabase project. The Anon Key and URL can be found under
-              <strong>Project Settings → API</strong> in your Supabase dashboard.
-            </p>
-            <div class="form-group">
-              <label for="supabaseUrl" class="form-label">Supabase URL</label>
-              <input type="url" class="form-control" id="supabaseUrl" placeholder="https://xxxxxxxxx.supabase.co" required>
-            </div>
-            <div class="form-group mt-3">
-              <label for="supabaseAnonKey" class="form-label">Supabase Anon Key</label>
-              <textarea class="form-control" id="supabaseAnonKey" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required></textarea>
-            </div>
-            <div class="d-flex gap-2 justify-content-end mt-4">
-              <button type="button" class="btn btn-secondary" id="testConnectionBtn">Test Connection</button>
-              <button type="submit" class="btn btn-primary">Save Settings</button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
+  <!-- Connection modal removed — credentials are hardcoded in config.js -->
 
   <!-- Supabase CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
