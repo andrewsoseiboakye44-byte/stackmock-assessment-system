@@ -1,0 +1,207 @@
+/*
+ ============================================================
+ STACK ASSESSMENT SYSTEM (SAS) - Print Style Sheet (A4 PDF)
+ Version: 1.0
+ ============================================================
+*/
+
+@media print {
+  /* --- Reset for print canvas --- */
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Set A4 Page dimensions */
+  @page {
+    size: A4 landscape;
+    margin: 1cm 1cm 1cm 1cm;
+  }
+
+  /* --- Hide interactive/navigation elements --- */
+  .sidebar,
+  .mobile-toggle,
+  .connection-config-trigger,
+  .user-profile-header,
+  .btn,
+  .actions-column,
+  .no-print,
+  #toastContainer,
+  .card-actions,
+  .modal-backdrop,
+  .modal {
+    display: none !important;
+  }
+
+  /* Make sure columns align correctly since sidebar is gone */
+  .main-content {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* --- Styles for Report Sheets & Broadsheets --- */
+  .modern-card {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin-bottom: 2cm !important;
+    page-break-inside: avoid;
+  }
+
+  .modern-card-title {
+    color: #000 !important;
+    font-size: 14pt !important;
+    font-weight: 700 !important;
+    margin-bottom: 12pt !important;
+    border-bottom: 2px solid #000 !important;
+    padding-bottom: 4pt !important;
+  }
+
+  /* Tables in Print Mode */
+  .table-responsive {
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  .modern-table,
+  .broadsheet-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 10pt !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .modern-table th,
+  .broadsheet-table th {
+    background-color: #e8e8f0 !important;
+    color: #000 !important;
+    border: 1px solid #333 !important;
+    padding: 6px 8px !important;
+    font-size: 8pt !important;
+    text-transform: uppercase !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .modern-table td,
+  .broadsheet-table td {
+    color: #000 !important;
+    border: 1px solid #444 !important;
+    padding: 5px 8px !important;
+    font-size: 9pt !important;
+    background: #fff !important;
+  }
+
+  /* Badge styling in print */
+  .badge {
+    background: none !important;
+    border: 1px solid #000 !important;
+    color: #000 !important;
+    padding: 2px 6px !important;
+    font-size: 8pt !important;
+    border-radius: 4px !important;
+  }
+
+  /* --- Student Report Card Specific layout --- */
+  .report-card-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-bottom: 3px double #000 !important;
+    padding-bottom: 15px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .report-school-info {
+    text-align: center !important;
+    flex-grow: 1 !important;
+  }
+
+  .report-school-info h2 {
+    font-size: 20pt !important;
+    font-weight: 800 !important;
+    margin: 0 0 5px 0 !important;
+    text-transform: uppercase !important;
+  }
+
+  .report-school-info p {
+    font-size: 10pt !important;
+    color: #555 !important;
+    margin: 2px 0 !important;
+  }
+
+  .report-school-logo {
+    width: 80px !important;
+    height: 80px !important;
+    object-fit: cover !important;
+    border: 1px solid #000 !important;
+  }
+
+  .report-student-meta {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    margin-bottom: 20px !important;
+    padding: 10px !important;
+    border: 1px solid #000 !important;
+    background-color: #f9f9f9 !important;
+  }
+
+  .report-meta-item {
+    font-size: 10pt !important;
+  }
+
+  .report-meta-item strong {
+    font-weight: 600 !important;
+  }
+
+  /* Page breaks for printing multiple report cards at once */
+  .page-break {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  /* Summary details layout */
+  .report-summary-box {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 15px !important;
+    margin-top: 20px !important;
+    page-break-inside: avoid !important;
+  }
+
+  .summary-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .summary-table td {
+    padding: 6px 8px !important;
+    font-size: 10pt !important;
+    border: 1px solid #000 !important;
+  }
+
+  .signature-block {
+    display: flex !important;
+    justify-content: space-between !important;
+    margin-top: 50px !important;
+    padding-top: 20px !important;
+    page-break-inside: avoid !important;
+  }
+
+  .sig-line {
+    width: 200px !important;
+    border-top: 1px solid #000 !important;
+    text-align: center !important;
+    font-size: 10pt !important;
+    padding-top: 5px !important;
+  }
+}

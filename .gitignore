@@ -1,0 +1,30 @@
+# ── OS files ──────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor / IDE ──────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+
+# ── XAMPP / local server ──────────────────────
+# Nothing project-specific to ignore here
+
+# ── Environment / secrets ─────────────────────
+# NOTE: Supabase credentials are stored in the browser's
+# localStorage (entered via the Connection Setup modal).
+# There are NO secret files to ignore — safe to commit everything.
+.env
+.env.local
+.env.*.local
+
+# ── Node (if ever added) ──────────────────────
+node_modules/
+npm-debug.log*
+
+# ── Vercel ────────────────────────────────────
+.vercel/

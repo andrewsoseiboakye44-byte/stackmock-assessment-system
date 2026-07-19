@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Generate and print class broadsheets and academic results for all exam periods.">
+  <title>Mastersheet - Stack Assessment System</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* ================================================
+       MASTERSHEET FULLSCREEN LAYOUT
+       Sidebar is hidden; the page is a dedicated
+       full-viewport broadsheet viewer.
+    ================================================ */
+    body {
+      overflow-x: auto;
+    }
+
+    /* Override the global .app-container overflow-x:hidden from style.css
+       That rule exists to hide the sidebar on mobile — on this page we have
+       no sidebar so it just blocks our table from scrolling horizontally. */
+    .app-container {
+      overflow-x: unset !important;
+    }
+
+    /* Suppress mobile sidebar toggle — no sidebar on this page */
+    .mobile-toggle { display: none !important; }
+    .sidebar-overlay { display: none !important; }
+
+    /* Hide the sidebar entirely on this page */
+    .sidebar { display: none !important; }
+
+    /* Main content takes the full width */
+    .main-content {
+      margin-left: 0 !important;
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;        /* pin to viewport height */
+      overflow: hidden;     /* children handle their own scroll */
+    }
+
+    /* ---- Top Control Bar ---- */
+    .ms-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      background-color: hsl(var(--bg-secondary));
+      border-bottom: 1px solid hsl(var(--card-border));
+      flex-shrink: 0;       /* never compressed */
+      z-index: 100;
+    }
+
+    .ms-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ms-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid hsl(var(--card-border));
+      border-radius: 8px;
+      color: hsl(var(--text-main));
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .ms-back-btn:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.15);
+      color: hsl(var(--text-main));
+    }
+
+    .ms-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ms-title h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      color: hsl(var(--text-main));
+      line-height: 1.2;
+    }
+
+    .ms-title small {
+      font-size: 0.75rem;
+      color: hsl(var(--text-muted));
+    }
+
+    .ms-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ---- Exam Selector Bar ---- */
+    .ms-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 14px 24px;
+      background-color: hsl(var(--bg-primary));
+      border-bottom: 1px solid hsl(var(--card-border));
+      flex-shrink: 0;       /* never compressed */
+    }
+
+    .ms-controls .form-label {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: hsl(var(--text-muted));
+      white-space: nowrap;
+    }
+
+    .ms-exam-select {
+      min-width: 240px;
+      max-width: 360px;
+      flex: 1;
+    }
+
+    /* ---- Table Area ---- */
+    .ms-table-area {
+      flex: 1;              /* fill remaining viewport height */
+      padding: 20px 24px;
+      overflow: hidden;     /* scroll container handles its own overflow */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scroll container — occupies remaining height, scrolls both axes */
+    .ms-scroll-container {
+      flex: 1;              /* stretch to fill the table area */
+      overflow-x: scroll;   /* always show horizontal scrollbar */
+      overflow-y: auto;     /* show vertical scrollbar only when needed */
+      border: 1px solid hsl(var(--card-border));
+      border-radius: 12px;
+      background-color: hsl(var(--bg-secondary));
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--primary)) hsl(var(--bg-primary));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ms-scroll-container::-webkit-scrollbar {
+      height: 10px;
+      width: 8px;
+    }
+    .ms-scroll-container::-webkit-scrollbar-track {
+      background: hsl(var(--bg-primary));
+      border-radius: 0 0 12px 12px;
+    }
+    .ms-scroll-container::-webkit-scrollbar-thumb {
+      background: hsl(var(--primary));
+      border-radius: 5px;
+    }
+    .ms-scroll-container::-webkit-scrollbar-thumb:hover {
+      background: hsl(var(--primary-hover));
+    }
+
+    /* The broadsheet table */
+    .ms-table {
+      width: max-content;   /* expands to natural content width → always triggers scroll */
+      min-width: 100%;      /* but never narrower than the scroll container */
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    /* Header row */
+    .ms-table thead th {
+      background-color: hsl(var(--bg-secondary));
+      color: hsl(var(--text-muted));
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 12px;
+      border-bottom: 2px solid hsl(var(--card-border));
+      border-right: 1px solid hsl(var(--card-border));
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    /* Group header (colspan) */
+    .ms-table thead th[colspan] {
+      text-align: center;
+    }
+
+    /* Body cells */
+    .ms-table tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid hsl(var(--card-border));
+      border-right: 1px solid hsl(var(--card-border));
+      vertical-align: middle;
+    }
+
+    .ms-table thead th:last-child,
+    .ms-table tbody td:last-child {
+      border-right: none;
+    }
+
+    .ms-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Index column */
+    .ms-table thead th:first-child,
+    .ms-table tbody td:first-child {
+      text-align: center;
+      width: 48px;
+      min-width: 48px;
+    }
+
+    /* Zebra rows */
+    .ms-table tbody tr:nth-child(even) {
+      background-color: rgba(255,255,255,0.02);
+    }
+
+    /* Hover */
+    .ms-table tbody tr:hover {
+      background-color: rgba(111, 66, 253, 0.06);
+      transition: background 0.15s ease;
+    }
+
+    /* Summary columns (Total, Average, Remarks) */
+    .ms-table td.col-summary {
+      background-color: rgba(111, 66, 253, 0.07);
+      font-weight: 600;
+    }
+
+    /* Score center */
+    .ms-table td.text-center {
+      text-align: center;
+      min-width: 75px;
+    }
+
+    /* Empty state cell — generated by results.js as class="empty-state-cell" */
+    .ms-table td.empty-state-cell {
+      text-align: center;
+      padding: 48px 24px !important;
+      color: hsl(var(--text-muted));
+    }
+
+    .ms-table td.empty-state-cell .empty-icon {
+      display: block;
+      font-size: 2.5rem;
+      margin-bottom: 14px;
+      opacity: 0.3;
+    }
+
+    /* Empty state */
+    .ms-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: hsl(var(--text-muted));
+      gap: 14px;
+    }
+
+    .ms-empty i {
+      font-size: 3rem;
+      opacity: 0.3;
+    }
+
+    .ms-empty p {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* Loader */
+    .ms-loader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      gap: 16px;
+      color: hsl(var(--text-muted));
+    }
+
+    /* Live badge */
+    #liveSyncBadge {
+      font-size: 0.75rem;
+    }
+
+    /* ===================== PRINT STYLES ===================== */
+    @media print {
+      .ms-topbar,
+      .ms-controls,
+      #loadingBroadsheet { display: none !important; }
+
+      .ms-table-area { padding: 0; }
+
+      .ms-scroll-container {
+        overflow: visible !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+
+      .ms-table {
+        width: 100% !important;
+        min-width: unset !important;
+        font-size: 0.68rem;
+      }
+
+      .ms-table thead th {
+        position: static !important;
+        background-color: #eee !important;
+        color: #000 !important;
+        border: 1px solid #ccc !important;
+        padding: 5px 6px;
+      }
+
+      .ms-table tbody td {
+        border: 1px solid #ccc !important;
+        padding: 5px 6px;
+        color: #000 !important;
+      }
+
+      .ms-table td.col-summary {
+        background-color: #f0eeff !important;
+      }
+
+      #broadsheetPrintHeader { display: block !important; }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Full-Width Mastersheet Viewer -->
+    <main class="main-content">
+
+      <!-- ======= TOP CONTROL BAR ======= -->
+      <div class="ms-topbar no-print">
+        <div class="ms-topbar-left">
+          <!-- Back Button -->
+          <a href="dashboard-admin.html" class="ms-back-btn" title="Back to Dashboard">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+          </a>
+          <!-- Page Title -->
+          <div class="ms-title">
+            <h1><i class="fas fa-chart-line text-primary me-2"></i>Class Broadsheet</h1>
+            <small id="schoolNameHeader">Stack Assessment School &mdash; Mastersheet View</small>
+          </div>
+        </div>
+
+        <div class="ms-topbar-right">
+          <!-- Live Sync Badge -->
+          <span id="liveSyncBadge" class="badge badge-success py-2 px-3" style="display: none;">
+            <i class="fas fa-sync fa-spin me-1"></i> Live Sync
+          </span>
+          <!-- Print Button -->
+          <button class="btn btn-primary" id="printBroadsheetBtn">
+            <i class="fas fa-print me-2"></i>Print / Export PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- ======= EXAM SELECTOR BAR ======= -->
+      <div class="ms-controls no-print">
+        <label for="sheetExamSelect" class="form-label">
+          <i class="fas fa-filter me-1 text-primary"></i> Select Exam Period:
+        </label>
+        <div class="ms-exam-select">
+          <select class="form-select" id="sheetExamSelect">
+            <option value="">Loading exams...</option>
+          </select>
+        </div>
+        <span class="text-muted small ms-auto">
+          <i class="fas fa-arrows-left-right me-1"></i> Scroll the table to see all columns
+        </span>
+      </div>
+
+      <!-- ======= TABLE AREA ======= -->
+      <div class="ms-table-area">
+
+        <!-- Print Header (only shows on print) -->
+        <div id="broadsheetPrintHeader" style="display:none;" class="text-center mb-4">
+          <h2 id="printSchoolName" class="fw-bold m-0">Stack Assessment School</h2>
+          <h4 class="text-uppercase my-1">Class Broadsheet (Mastersheet)</h4>
+          <p class="m-0 fw-semibold" id="printExamPeriod">Exam Period: &mdash;</p>
+          <p class="small m-0">Date Compiled: <span id="printDate">&mdash;</span></p>
+          <hr class="my-3">
+        </div>
+
+        <!-- Loader -->
+        <div class="ms-loader" id="loadingBroadsheet">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="text-muted">Compiling class grade sheets&hellip;</p>
+        </div>
+
+        <!-- Scroll Container + Table -->
+        <div class="ms-scroll-container" id="broadsheetScrollWrap">
+          <table class="ms-table" id="broadsheetMainTable">
+            <thead id="broadsheetTableHead">
+              <!-- Generated by results.js -->
+            </thead>
+            <tbody id="broadsheetTableBody">
+              <tr>
+                <td colspan="6">
+                  <div class="ms-empty">
+                    <i class="fas fa-chart-line"></i>
+                    <p>Select an exam period above to compile the broadsheet.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Print Signatures (only shows on print) -->
+        <div class="signature-block d-none d-print-flex mt-5 justify-content-between" style="width:100%;">
+          <div class="text-center" style="width:250px;">
+            <div style="border-top:1px solid #000;padding-top:5px;">Class Teacher Signature</div>
+          </div>
+          <div class="text-center" style="width:250px;">
+            <div style="border-top:1px solid #000;padding-top:5px;">Headteacher Signature / Stamp</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SAS Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils/dom-helpers.js"></script>
+  <script src="js/utils/formatting.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin/results.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Print button
+      const printBtn = document.getElementById('printBroadsheetBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () { window.print(); });
+      }
+    });
+  </script>
+</body>
+</html>

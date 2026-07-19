@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Configure school branding, name, logo and Supabase database connection settings.">
+  <title>School Settings - Stack Assessment System</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+        <span class="sidebar-brand">SAS Admin</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard-admin.html" class="sidebar-link">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-teachers.html" class="sidebar-link">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>Teachers</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-subjects.html" class="sidebar-link">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-students.html" class="sidebar-link">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-exams.html" class="sidebar-link">
+            <i class="fas fa-file-invoice"></i>
+            <span>Exams</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-grading.html" class="sidebar-link">
+            <i class="fas fa-sliders-h"></i>
+            <span>Grading Rules</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-results.html" class="sidebar-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Mastersheet</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="admin-settings.html" class="sidebar-link">
+            <i class="fas fa-cogs"></i>
+            <span>School Settings</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link text-danger" data-logout>
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="page-title">
+          <h1 id="schoolNameHeader">Stack Assessment School</h1>
+          <p>Global School Settings & Database Credentials Configuration</p>
+        </div>
+        <div class="user-profile-header">
+          <div class="user-avatar">A</div>
+          <div>
+            <div class="fw-bold" id="adminNameHeader" style="font-size: 0.9rem;">Administrator</div>
+            <div class="text-muted small" style="font-size: 0.75rem;">Role: Root Admin</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="row">
+        <!-- School settings update form -->
+        <div class="col-lg-7">
+          <div class="modern-card">
+            <div class="modern-card-title">
+              <span><i class="fas fa-school text-primary me-2"></i>School Branding Details</span>
+            </div>
+            
+            <form id="settingsForm">
+              <div class="form-group">
+                <label for="schoolNameInput" class="form-label">School Name *</label>
+                <input type="text" class="form-control" id="schoolNameInput" placeholder="e.g. Stack Assessment School" required>
+              </div>
+
+              <div class="form-group mt-3">
+                <label for="logoUrlInput" class="form-label">School Logo URL</label>
+                <input type="url" class="form-control" id="logoUrlInput" placeholder="https://example.com/logo.jpg">
+                <small class="text-muted">Enter a direct image link (JPEG, PNG). This logo will appear on all student terminal reports.</small>
+              </div>
+
+              <!-- Preview section -->
+              <div class="form-group mt-3">
+                <label class="form-label">Logo Preview</label>
+                <div class="logo-preview-box">
+                  <span id="previewPlaceholder" class="text-muted"><i class="far fa-image fa-2x"></i></span>
+                  <img id="previewLogoImg" src="" alt="School Logo" style="display: none;">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary mt-4" id="saveSettingsBtn">Save Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Connection setup reset panel -->
+        <div class="col-lg-5">
+          <div class="modern-card">
+            <div class="modern-card-title">
+              <span><i class="fas fa-database text-accent-blue me-2"></i>Database Settings Control</span>
+            </div>
+            <p class="text-muted small">
+              This terminal communicates directly with your Supabase database instance. To change database credentials, migrate, or clear configuration caches, click the button below.
+            </p>
+            
+            <button class="btn btn-outline-danger w-100 mt-3" id="resetConfigBtn">
+              <i class="fas fa-trash-alt me-2"></i>Clear Connection Variables
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Supabase CDN Script (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Bootstrap 5 Bundle JS (Includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SAS Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils/dom-helpers.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin/settings.js"></script>
+</body>
+</html>

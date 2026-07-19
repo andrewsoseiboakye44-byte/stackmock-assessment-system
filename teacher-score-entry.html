@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enter and save student scores for assigned subjects and exam periods.">
+  <title>Score Entry - Stack Assessment System</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+        <span class="sidebar-brand">SAS Portal</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard-teacher.html" class="sidebar-link">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="teacher-score-entry.html" class="sidebar-link">
+            <i class="fas fa-edit"></i>
+            <span>Enter Scores</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link text-danger" data-logout>
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="page-title">
+          <h1 id="schoolNameHeader">Stack Assessment School</h1>
+          <p>Mock Examination Score Log & Validator</p>
+        </div>
+        <div class="user-profile-header">
+          <div class="user-avatar">T</div>
+          <div>
+            <div class="fw-bold" id="teacherNameHeader" style="font-size: 0.9rem;">Teacher</div>
+            <div class="text-muted small" style="font-size: 0.75rem;">Role: Subject Teacher</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Selection Filter Card -->
+      <div class="modern-card">
+        <div class="modern-card-title">
+          <span><i class="fas fa-filter text-primary me-2"></i>Select Grade Sheet Filters</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6 form-group">
+            <label for="examSelect" class="form-label">Exam Period</label>
+            <select class="form-select" id="examSelect">
+              <option value="">Loading active exams...</option>
+            </select>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="subjectSelect" class="form-label">Assigned Subject</label>
+            <select class="form-select" id="subjectSelect">
+              <option value="">Loading assigned subjects...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Statistics Recalculator Panel -->
+      <div class="modern-card pb-3">
+        <div class="modern-card-title">
+          <span><i class="fas fa-calculator text-accent-blue me-2"></i>Live Score Statistics (Computed on input)</span>
+        </div>
+        <div class="score-stats-panel">
+          <div class="score-stat-item">
+            <label>Class Average</label>
+            <span id="liveClassAverage">-</span>
+          </div>
+          <div class="score-stat-item">
+            <label>Pass Rate</label>
+            <span id="livePassRate">-</span>
+          </div>
+          <div class="score-stat-item">
+            <label>Highest Score</label>
+            <span id="liveHighestScore">-</span>
+          </div>
+          <div class="score-stat-item">
+            <label>Lowest Score</label>
+            <span id="liveLowestScore">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score Entry Table Card -->
+      <div class="modern-card position-relative">
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner-border-custom" role="status"></div>
+        </div>
+
+        <div class="modern-card-title d-flex justify-content-between align-items-center">
+          <span><i class="fas fa-list-ol text-primary me-2"></i>Students Score Entry</span>
+          <button class="btn btn-primary" id="saveScoresBtn"><i class="fas fa-save me-1"></i> Save All Scores</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="modern-table score-input-table">
+            <thead>
+              <tr>
+                <th style="width: 54px;">#</th>
+                <th id="scoreEntryIndexHeader">Index No</th>
+                <th>Student Name</th>
+                <th class="text-center" style="width: 140px;">Score (0–100)</th>
+                <th style="width: 180px;">Grade</th>
+              </tr>
+            </thead>
+            <tbody id="scoresTableBody">
+              <tr>
+                <td colspan="5" class="empty-state-cell">
+                  <span class="empty-icon"><i class="fas fa-filter"></i></span>
+                  <p>Select an exam and subject above to enter scores.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Supabase CDN Script (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Bootstrap 5 Bundle JS (Includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SAS Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils/dom-helpers.js"></script>
+  <script src="js/utils/validation.js"></script>
+  <script src="js/utils/formatting.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/teacher/score-entry.js"></script>
+</body>
+</html>

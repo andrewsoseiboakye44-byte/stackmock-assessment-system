@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SAS Admin Dashboard - Overview of teachers, students, subjects and exam performance.">
+  <title>Admin Dashboard - Stack Assessment System</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+        <span class="sidebar-brand">SAS Admin</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item active">
+          <a href="dashboard-admin.html" class="sidebar-link">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-teachers.html" class="sidebar-link">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>Teachers</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-subjects.html" class="sidebar-link">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-students.html" class="sidebar-link">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-exams.html" class="sidebar-link">
+            <i class="fas fa-file-invoice"></i>
+            <span>Exams</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-grading.html" class="sidebar-link">
+            <i class="fas fa-sliders-h"></i>
+            <span>Grading Rules</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-results.html" class="sidebar-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Mastersheet</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-settings.html" class="sidebar-link">
+            <i class="fas fa-cogs"></i>
+            <span>School Settings</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link text-danger" data-logout>
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Dashboard Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="page-title">
+          <h1 id="schoolNameHeader">Stack Assessment School</h1>
+          <p>System Overview & Control Panel</p>
+        </div>
+        <div class="user-profile-header">
+          <div class="user-avatar" id="adminAvatar">A</div>
+          <div>
+            <div class="fw-bold" id="adminNameHeader" style="font-size: 0.9rem;">Administrator</div>
+            <div class="text-muted small" style="font-size: 0.75rem;">Role: Root Admin</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Stats Widgets -->
+      <div class="stats-grid">
+        <div class="modern-card stats-card">
+          <div class="stats-icon">
+            <i class="fas fa-chalkboard-teacher"></i>
+          </div>
+          <div class="stats-info">
+            <h3 id="statTeachers">-</h3>
+            <p>Total Teachers</p>
+          </div>
+        </div>
+
+        <div class="modern-card stats-card blue">
+          <div class="stats-icon">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <div class="stats-info">
+            <h3 id="statStudents">-</h3>
+            <p>Total Students</p>
+          </div>
+        </div>
+
+        <div class="modern-card stats-card purple">
+          <div class="stats-icon">
+            <i class="fas fa-book"></i>
+          </div>
+          <div class="stats-info">
+            <h3 id="statSubjects">-</h3>
+            <p>Total Subjects</p>
+          </div>
+        </div>
+
+        <div class="modern-card stats-card success">
+          <div class="stats-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="stats-info">
+            <h3 id="statActiveExams">-</h3>
+            <p>Active Exams</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- System Welcome Info -->
+        <div class="col-lg-8">
+          <div class="modern-card">
+            <div class="modern-card-title">
+              <span><i class="fas fa-info-circle me-2 text-primary"></i>Welcome to SAS Admin</span>
+            </div>
+            <p>
+              The Stack Assessment System (SAS) allows you to manage academic student assessment data, control user accounts, configure custom grading schemas, and generate beautiful class scoresheets and terminal reports.
+            </p>
+            <p class="mt-2 text-muted">
+              Use the sidebar menu to navigate. You can manage student enrollment, create new exam periods, assign teachers to subjects, adjust active grading boundaries, and review performance reports.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Actions Panel -->
+        <div class="col-lg-4">
+          <div class="modern-card">
+            <div class="modern-card-title">
+              <span><i class="fas fa-bolt me-2 text-accent-blue"></i>Quick Actions</span>
+            </div>
+            <div class="d-grid gap-2">
+              <a href="admin-teachers.html" class="btn btn-outline-primary text-start"><i class="fas fa-user-plus me-2"></i>Manage Teachers</a>
+              <a href="admin-students.html" class="btn btn-outline-primary text-start"><i class="fas fa-user-graduate me-2"></i>Enroll Students</a>
+              <a href="admin-exams.html" class="btn btn-outline-primary text-start"><i class="fas fa-calendar-plus me-2"></i>Create Exam Term</a>
+              <a href="admin-results.html" class="btn btn-primary text-start"><i class="fas fa-print me-2"></i>Generate Reports</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Supabase CDN Script (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Bootstrap 5 Bundle JS (Includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SAS Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils/dom-helpers.js"></script>
+  <script src="js/auth.js"></script>
+
+  <!-- Page Logic Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Require Admin authorization
+      const authenticated = await requireAdmin();
+      if (!authenticated) return;
+
+      // Update header info (from auth.js)
+      updateHeader();
+
+      // Retrieve stats counts
+      loadDashboardStats();
+    });
+
+    async function loadDashboardStats() {
+      if (!window.supabaseClient) {
+        showToast('Database connection missing.', 'danger');
+        return;
+      }
+
+      try {
+        // 1. Teachers count
+        const { count: teacherCount, error: teacherErr } = await supabaseClient
+          .from('profiles')
+          .select('id', { count: 'exact', head: true })
+          .eq('role', 'teacher');
+        
+        if (!teacherErr) document.getElementById('statTeachers').textContent = teacherCount || 0;
+
+        // 2. Students count
+        const { count: studentCount, error: studentErr } = await supabaseClient
+          .from('students')
+          .select('id', { count: 'exact', head: true });
+        
+        if (!studentErr) document.getElementById('statStudents').textContent = studentCount || 0;
+
+        // 3. Subjects count
+        const { count: subjectCount, error: subjectErr } = await supabaseClient
+          .from('subjects')
+          .select('id', { count: 'exact', head: true });
+        
+        if (!subjectErr) document.getElementById('statSubjects').textContent = subjectCount || 0;
+
+        // 4. Active Exams count
+        const { count: examCount, error: examErr } = await supabaseClient
+          .from('exams')
+          .select('id', { count: 'exact', head: true })
+          .eq('is_active', true);
+        
+        if (!examErr) document.getElementById('statActiveExams').textContent = examCount || 0;
+
+      } catch (error) {
+        console.error('❌ Stats error:', error.message);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage exam periods, dates and pass marks for mock examinations.">
+  <title>Manage Exams - Stack Assessment System</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+        <span class="sidebar-brand">SAS Admin</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard-admin.html" class="sidebar-link">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-teachers.html" class="sidebar-link">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>Teachers</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-subjects.html" class="sidebar-link">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-students.html" class="sidebar-link">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="admin-exams.html" class="sidebar-link">
+            <i class="fas fa-file-invoice"></i>
+            <span>Exams</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-grading.html" class="sidebar-link">
+            <i class="fas fa-sliders-h"></i>
+            <span>Grading Rules</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-results.html" class="sidebar-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Mastersheet</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-settings.html" class="sidebar-link">
+            <i class="fas fa-cogs"></i>
+            <span>School Settings</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link text-danger" data-logout>
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="page-title">
+          <h1 id="schoolNameHeader">Stack Assessment School</h1>
+          <p>Mock Examinations & Grading Criteria Schedules</p>
+        </div>
+        <div class="user-profile-header">
+          <div class="user-avatar">A</div>
+          <div>
+            <div class="fw-bold" id="adminNameHeader" style="font-size: 0.9rem;">Administrator</div>
+            <div class="text-muted small" style="font-size: 0.75rem;">Role: Root Admin</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Exams Card -->
+      <div class="modern-card">
+        <div class="modern-card-title">
+          <span>
+            <i class="fas fa-file-invoice text-primary me-2"></i>Mock Examinations List
+            <span class="badge badge-primary-custom ms-2" id="examCount">0</span>
+          </span>
+          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addExamModal">
+            <i class="fas fa-plus"></i> Add Exam
+          </button>
+        </div>
+
+        <!-- Table toolbar with search -->
+        <div class="table-toolbar">
+          <div class="table-search-wrap">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="table-search-input" id="examSearchInput" placeholder="Search by name or term..." autocomplete="off">
+          </div>
+          <span class="text-muted small" id="examSearchCount" style="display:none;"></span>
+        </div>
+
+        <!-- Table loader -->
+        <div class="text-center py-5" id="loadingExams" style="display: none;">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="text-muted mt-2">Loading exam periods...</p>
+        </div>
+
+        <!-- Table content -->
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th style="width: 60px;">#</th>
+                <th>Exam Name</th>
+                <th style="width: 120px;">Term</th>
+                <th style="width: 130px;">Exam Date</th>
+                <th style="width: 110px;">Pass Mark</th>
+                <th style="width: 110px;">Status</th>
+                <th style="width: 130px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="examsTableBody">
+              <!-- Content loaded via exams.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Exam Modal -->
+  <div class="modal fade" id="addExamModal" tabindex="-1" aria-labelledby="addExamModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addExamModalLabel"><i class="fas fa-calendar-plus text-primary me-2"></i>Add Exam Term</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="addExamForm">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="examName" class="form-label">Exam Period Name *</label>
+              <input type="text" class="form-control" id="examName" placeholder="e.g. 2026 Mid-Term Mock" required>
+            </div>
+            
+            <div class="form-group mt-3">
+              <label for="examTerm" class="form-label">Term *</label>
+              <select class="form-select" id="examTerm" required>
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+              </select>
+            </div>
+
+            <div class="form-group mt-3">
+              <label for="examDate" class="form-label">Exam Date *</label>
+              <input type="date" class="form-control" id="examDate" required>
+            </div>
+
+            <div class="form-group mt-3">
+              <label for="examPassMark" class="form-label">Pass Mark (0-100) *</label>
+              <input type="number" class="form-control" id="examPassMark" value="40" min="0" max="100" required>
+            </div>
+
+            <div class="form-check mt-4">
+              <input class="form-check-input" type="checkbox" id="examIsActive" checked>
+              <label class="form-check-label" for="examIsActive">
+                Make active (Teachers can enter scores for active exams)
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Exam</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Exam Modal -->
+  <div class="modal fade" id="editExamModal" tabindex="-1" aria-labelledby="editExamModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editExamModalLabel"><i class="fas fa-edit text-primary me-2"></i>Edit Exam Parameters</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editExamForm">
+          <div class="modal-body">
+            <input type="hidden" id="editExamId">
+            <div class="form-group">
+              <label for="editExamName" class="form-label">Exam Period Name *</label>
+              <input type="text" class="form-control" id="editExamName" required>
+            </div>
+            
+            <div class="form-group mt-3">
+              <label for="editExamTerm" class="form-label">Term *</label>
+              <select class="form-select" id="editExamTerm" required>
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+              </select>
+            </div>
+
+            <div class="form-group mt-3">
+              <label for="editExamDate" class="form-label">Exam Date *</label>
+              <input type="date" class="form-control" id="editExamDate" required>
+            </div>
+
+            <div class="form-group mt-3">
+              <label for="editExamPassMark" class="form-label">Pass Mark (0-100) *</label>
+              <input type="number" class="form-control" id="editExamPassMark" min="0" max="100" required>
+            </div>
+
+            <div class="form-check mt-4">
+              <input class="form-check-input" type="checkbox" id="editExamIsActive">
+              <label class="form-check-label" for="editExamIsActive">
+                Make active (Teachers can enter scores for active exams)
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase CDN Script (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Bootstrap 5 Bundle JS (Includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SAS Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils/dom-helpers.js"></script>
+  <script src="js/utils/validation.js"></script>
+  <script src="js/utils/formatting.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin/exams.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('examSearchInput');
+      const countEl = document.getElementById('examSearchCount');
+      if (!searchInput) return;
+      searchInput.addEventListener('input', function() {
+        const query = this.value.trim().toLowerCase();
+        const rows = document.querySelectorAll('#examsTableBody tr[data-search-name]');
+        let visible = 0;
+        rows.forEach(row => {
+          const name = (row.dataset.searchName || '').toLowerCase();
+          const term = (row.dataset.searchTerm || '').toLowerCase();
+          const match = !query || name.includes(query) || term.includes(query);
+          row.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        if (query && rows.length > 0) {
+          countEl.textContent = `${visible} of ${rows.length} exam${rows.length !== 1 ? 's' : ''} found`;
+          countEl.style.display = '';
+        } else {
+          countEl.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

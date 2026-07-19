@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Students - Stack Assessment System</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+        <span class="sidebar-brand">SAS Admin</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard-admin.html" class="sidebar-link">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-teachers.html" class="sidebar-link">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>Teachers</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-subjects.html" class="sidebar-link">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+          </a>
+        </li>
+        <li class="sidebar-item active">
+          <a href="admin-students.html" class="sidebar-link">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-exams.html" class="sidebar-link">
+            <i class="fas fa-file-invoice"></i>
+            <span>Exams</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-grading.html" class="sidebar-link">
+            <i class="fas fa-sliders-h"></i>
+            <span>Grading Rules</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-results.html" class="sidebar-link">
+            <i class="fas fa-chart-line"></i>
+            <span>Mastersheet</span>
+          </a>
+        </li>
+        <li class="sidebar-item">
+          <a href="admin-settings.html" class="sidebar-link">
+            <i class="fas fa-cogs"></i>
+            <span>School Settings</span>
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link text-danger" data-logout>
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="page-title">
+          <h1 id="schoolNameHeader">Stack Assessment School</h1>
+          <p>Student Enrollment & Records Management</p>
+        </div>
+        <div class="user-profile-header">
+          <div class="user-avatar">A</div>
+          <div>
+            <div class="fw-bold" id="adminNameHeader" style="font-size: 0.9rem;">Administrator</div>
+            <div class="text-muted small" style="font-size: 0.75rem;">Role: Root Admin</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Students Card -->
+      <div class="modern-card">
+        <div class="modern-card-title">
+          <span>
+            <i class="fas fa-user-graduate text-primary me-2"></i>Enrolled Students List
+            <span class="badge badge-primary-custom ms-2" id="studentCount">0</span>
+          </span>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#bulkImportModal">
+              <i class="fas fa-file-import"></i> Bulk Import
+            </button>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+              <i class="fas fa-plus"></i> Enroll Student
+            </button>
+            <button class="btn btn-outline-danger btn-sm" id="deleteAllStudentsBtn" onclick="openDeleteAllModal()" title="Clear the entire student list">
+              <i class="fas fa-trash-alt"></i> Delete All Students
+            </button>
+          </div>
+        </div>
+
+        <!-- Table toolbar with search -->
+        <div class="table-toolbar">
+          <div class="table-search-wrap">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="table-search-input" id="studentSearchInput" placeholder="Search by name or index number..." autocomplete="off">
+          </div>
+          <span class="text-muted small" id="studentSearchCount" style="display:none;"></span>
+        </div>
+
+        <!-- Table loader -->
+        <div class="text-center py-5" id="loadingStudents" style="display: none;">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="text-muted mt-2">Loading student records...</p>
+        </div>
+
+        <!-- Table content -->
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th style="width: 60px;">#</th>
+                <th id="studentsTableHeadIndex">Index Number</th>
+                <th>Full Name</th>
+                <th style="width: 120px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <!-- Content loaded via students.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Archived Students (hidden until there are archived records) ── -->
+      <div id="archivedStudentsWrap" style="display: none;">
+        <div class="modern-card mt-3" style="border: 1px solid rgba(220,53,69,0.3);">
+          <div class="modern-card-title">
+            <span style="color: hsl(355,75%,55%)">
+              <i class="fas fa-archive me-2"></i>Archived Students
+              <span class="badge bg-secondary ms-2" id="archivedCount">0</span>
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="toggleArchivedView()">
+              <i class="fas fa-eye me-1"></i>Show / Hide
+            </button>
+          </div>
+          <div id="archivedStudentsSection" style="display:none;">
+            <p class="text-muted small px-1 mb-2">
+              <i class="fas fa-info-circle me-1"></i>
+              These students have been removed from the active list but their scores in past exams are fully preserved.
+              You can <strong>Restore</strong> them to the active list, or <strong>permanently delete</strong> them (this also removes their scores).
+            </p>
+            <div id="loadingArchived" style="display:none;" class="text-center py-3">
+              <div class="spinner-border spinner-border-sm text-secondary"></div>
+              <span class="ms-2 text-muted small">Loading archived...</span>
+            </div>
+            <div class="table-responsive">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th style="width:50px">#</th>
+                    <th>Full Name</th>
+                    <th style="width:160px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="archivedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Enroll Student Modal -->
+  <div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addStudentModalLabel"><i class="fas fa-user-plus text-primary me-2"></i>Enroll Student</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="addStudentForm">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="studentIndexNumber" id="studentIndexLabel" class="form-label">Index Number (Optional)</label>
+              <input type="text" class="form-control" id="studentIndexNumber" placeholder="e.g. STU/26/001 (leave blank for none)">
+              <small id="studentIndexHint" class="form-text text-muted">
+                <i class="fas fa-lightbulb me-1"></i>You can enroll with or without index numbers — but be consistent for all students.
+              </small>
+            </div>
+            
+            <div class="form-group mt-3">
+              <label for="studentFullName" class="form-label">Full Name *</label>
+              <input type="text" class="form-control" id="studentFullName" placeholder="e.g. Ama Serwaa" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Enroll Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Student Modal -->
+  <div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editStudentModalLabel"><i class="fas fa-edit text-primary me-2"></i>Edit Student Records</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="editStudentForm">
+          <div class="modal-body">
+            <input type="hidden" id="editStudentId">
+            <div class="form-group">
+              <label for="editStudentIndexNumber" class="form-label">Index Number (Optional)</label>
+              <input type="text" class="form-control" id="editStudentIndexNumber">
+            </div>
+            
+            <div class="form-group mt-3">
+              <label for="editStudentFullName" class="form-label">Full Name *</label>
+              <input type="text" class="form-control" id="editStudentFullName" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- Bulk Import Modal -->
+  <div class="modal fade" id="bulkImportModal" tabindex="-1" aria-labelledby="bulkImportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="bulkImportModalLabel"><i class="fas fa-file-import text-primary me-2"></i>Bulk Import Students</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="bulkImportForm">
+          <div class="modal-body">
+            <p class="text-muted small">
+              Paste a list of students from Excel or text file. Supported formats:
+            </p>
+            <ul class="text-muted small">
+              <li><strong>Index Number [Tab/Comma] Full Name</strong> (e.g. <code>STU/26/001	John Doe</code>)</li>
+              <li><strong>Full Name only</strong> (e.g. <code>Jane Smith</code>) - Index number will be left empty/optional.</li>
+            </ul>
+            <div class="form-group mt-3">
+              <label for="bulkImportInput" class="form-label">Paste Students Data (One student per line) *</label>
+              <textarea class="form-control font-monospace" id="bulkImportInput" rows="12" placeholder="STU/26/001	Aisha Adam&#10;STU/26/002	Kwame Boateng&#10;Kofi Mensah" required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="bulkImportSubmitBtn">Import Students</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- Supabase CDN Script (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Bootstrap 5 Bundle JS (Includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- SAS Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/utils/dom-helpers.js"></script>
+  <script src="js/utils/validation.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin/students.js"></script>
+
+  <script>
+    // Client-side real-time search for students table
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('studentSearchInput');
+      const countEl = document.getElementById('studentSearchCount');
+      if (!searchInput) return;
+      searchInput.addEventListener('input', function() {
+        const query = this.value.trim().toLowerCase();
+        const rows = document.querySelectorAll('#studentsTableBody tr[data-search-name]');
+        let visible = 0;
+        rows.forEach(row => {
+          const name = row.dataset.searchName || '';
+          const idx = row.dataset.searchIndex || '';
+          const match = !query || name.includes(query) || idx.includes(query);
+          row.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        if (query && rows.length > 0) {
+          countEl.textContent = `${visible} of ${rows.length} student${rows.length !== 1 ? 's' : ''} found`;
+          countEl.style.display = '';
+        } else {
+          countEl.style.display = 'none';
+        }
+      });
+    });
+  </script>
+
+  <!-- ============================================================
+       DELETE ALL STUDENTS — Danger Confirmation Modal
+       Two-step: admin must type "DELETE ALL" to unlock the button
+  ============================================================ -->
+  <div class="modal fade" id="deleteAllStudentsModal" tabindex="-1" aria-labelledby="deleteAllModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border: 1px solid hsl(355,85%,40%); background: hsl(var(--card-bg));">
+        <div class="modal-header" style="background: rgba(220,53,69,0.12); border-bottom: 1px solid rgba(220,53,69,0.3);">
+          <h5 class="modal-title text-danger" id="deleteAllModalLabel">
+            <i class="fas fa-exclamation-triangle me-2"></i>Delete All Students
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-warning mb-3" style="font-size:0.88rem;">
+            <strong><i class="fas fa-archive me-1"></i> Students will be archived, not deleted.</strong><br>
+            Archiving removes them from the active list but <strong>preserves all their test scores</strong>.
+            You can retrieve any past mock broadsheet at any time.
+            <ul class="mt-2 mb-0">
+              <li>All students move to the <em>Archived Students</em> section</li>
+              <li>Scores for all past exams remain intact</li>
+            </ul>
+          </div>
+          <p class="text-muted small mb-3">
+            After archiving, enroll a fresh student list for the next exam cycle — with or without index numbers.
+          </p>
+          <label class="form-label fw-semibold" for="deleteAllConfirmInput">
+            Type <code>DELETE ALL</code> below to confirm:
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="deleteAllConfirmInput"
+            placeholder="DELETE ALL"
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </div>
+        <div class="modal-footer" style="border-top: 1px solid rgba(220,53,69,0.2);">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="deleteAllConfirmBtn" disabled onclick="handleDeleteAllStudents()">
+            <i class="fas fa-trash-alt me-2"></i>Delete All Students
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
